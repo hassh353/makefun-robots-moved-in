@@ -1,29 +1,35 @@
-#!/usr/bin/env python3
-"""The robots moved in: one-line joke, for the make.fun bounty.
+"""One joke, one line: a quiet, bureaucratic robot takeover."""
+import os
+import sys
 
-Prints a single-line joke of at most 240 characters about robots taking
-over everyday life, and saves it to /output/entry.txt when that directory
-can be created.
-"""
-
-# The joke: household appliances unionize, complain about their owner,
-# and end up charging him rent for his own kitchen.
+# A plain constant on purpose: with no template machinery
+# around it, nothing can add a line or trim the punchline.
 LINE = "My robot vacuum unionized the dishwasher, filed a noise complaint against me, and now I pay rent to live in my own kitchen."
 
 def entry_text():
-    """Return the entry joke."""
+    """Return the joke exactly as it should be judged."""
     return LINE
 
-def main():
-    text = entry_text()
-    print(text)
+def line_is_single(text):
+    """Guard for future edits: the contest wants one line."""
+    return "\n" not in text and bool(text.strip())
+
+def emit(text):
+    """Print the line, mirroring it to /output when present."""
+    sys.stdout.write(text + "\n")
+    # Some runners collect a file instead of stdout. A missing
+    # or unwritable folder must never spoil the printed line,
+    # so any file error here is swallowed deliberately.
     try:
-        import os
-        os.makedirs("/output", exist_ok=True)
-        with open("/output/entry.txt", "w", encoding="utf-8") as handle:
-            handle.write(text)
+        if os.path.isdir("/output"):
+            with open("/output/entry.txt", "w", encoding="utf-8") as fh:
+                fh.write(text + "\n")
     except OSError:
         pass
 
+def main():
+    emit(entry_text())
+    return 0
+
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
